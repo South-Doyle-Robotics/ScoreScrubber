@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ScoreScrubber</title>
+    <meta name="color-scheme" content="dark">
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+    <script src="mediainfo.min.js"></script>
+    <script src="easy.qrcode.min.js"></script>
+    <script src="scorescrubber.js"></script>
+</head>
+<body>
+    <h1 class="title"><i><b>ScoreScrubber</b></i></h1>
+    <hr>
+    <div class="w3-container">
+        <h2>Match Info</h2>
+        
+        <div id="eventCode">Event Code: NONE</div>
+        
+        <div></div>
+        
+        <label>
+            Scouter Name
+            <input id="scID" type="text">
+        </label>
+        
+        <fieldset>
+            <legend>Match Type</legend>
+            <label>
+        		<input name="matchType" id="mtQual" type="radio" value="qm" checked>
+                Qualifications
+            </label>
+            <div></div>
+            <label>
+        		<input name="matchType" id="mtSemi" type="radio" value="sf">
+                Semi-Finals
+            </label>
+            <div></div>
+            <label>
+        		<input name="matchType" id="mtFinal" type="radio" value="f">
+                Finals
+            </label>
+        </fieldset>
+        
+        <label>
+            Match #
+            <input id="matchNum" type="number" step="1">
+        </label>
+        
+        <fieldset>
+            <legend>Robot</legend>
+            <label>
+        		<input name="dsPos" id="dsRed1" type="radio" value="red1" checked>
+                Red 1
+            </label>
+            <label>
+        		<input name="dsPos" id="dsBlue1" type="radio" value="blue1">
+                Blue 1
+            </label>
+            <div></div>
+            <label>
+        		<input name="dsPos" id="dsRed2" type="radio" value="red2">
+                Red 2
+            </label>
+            <label>
+        		<input name="dsPos" id="dsBlue2" type="radio" value="blue2">
+                Blue 2
+            </label>
+            <div></div>
+            <label>
+        		<input name="dsPos" id="dsRed3" type="radio" value="red3">
+                Red 3
+            </label>
+            <label>
+        		<input name="dsPos" id="dsBlue3" type="radio" value="blue3">
+                Blue 3
+            </label>
+        </fieldset>
+        
+        <div id="yippieData" style="display: none">
+        	<h3>You're Scouting!</h3>
+        	<h3 id="teamName"></h3>
+        </div>
+    </div>
+    
+    <div class="w3-container" id="scoreTrackingPanel" style="display: none">
+        <hr>
+        <h2>Score Tracking</h2>
+        <div>Choose Video File Here</div>
+        <input id="vidInput" type="file" accept="video/*"></input>
+
+        <div></div>
+
+        <div id="videoFeaturePanel" style="display: none">
+            <div class="vidContainer">
+                <video controls id="player"></video>
+                <div style="width: 25%">
+                    <div style="display: flex; justify-content: center"><b>Highlights</b></div>
+                    <select id="highlights" size="2"></select>
+                </div>
+            </div>
+
+            <div id="frameInfo"></div>
+            <button id="prev" data-key="Comma">Previous Frame (&lt)</button>
+            <button id="next" data-key="Period">Next Frame (&gt)</button>
+
+            <div></div>
+
+            <button id="markAuto">Mark Auto Start Frame</button>
+            <button id="markTeleop">Mark Teleop Start Frame</button>
+
+            <div><br><b>Stats</b></div>
+
+            <div style="display: flex; align-items: flex-start; gap: 50px">
+                <span id="stats" style="white-space: pre-wrap"></span>
+                <span class="w3-container" style="display: inline-block">
+                    <button id="shot" data-key="KeyE">[E] Mark Shot</button>
+                    <button id="unshot" data-key="KeyQ">[Q] Undo Shot</button>
+                    <div></div>
+                    <button id="clearShots" data-key="KeyR">[R] Clear Shots (Current Frame)</button>
+                    <div></div>
+                    <button id="clearShotsAll">Clear Shots (Everything)</button>
+                </span>
+            </div>
+        </div>
+
+        <!-- <span>
+            <br>
+            <div><b>Average BPS Calculator</b></div>
+            <label>
+                Start Frame
+                <input id="bpsStart" type="number" step="1" value="0">
+            </label>
+            <div></div>
+            <label>
+                End Frame
+                <input id="bpsEnd" type="number" step="1" value="1">
+            </label>
+            <div id="bpsAverage"></div>
+        </span> -->
+
+        <div class="w3-container" id="dataPanel" style="display: none">
+            <hr>
+            <h2>Autonomous</h2>
+
+            <fieldset>
+                <legend>Climb Status</legend>
+                <label>
+        	    	<input name="autoClimbStatus" id="acsNA" type="radio" value="x" checked>
+                    Not Attempted
+                </label>
+                <div></div>
+                <label>
+        	    	<input name="autoClimbStatus" id="acsClim" type="radio" value="c">
+                    Climbed
+                </label>
+                <div></div>
+                <label>
+        	    	<input name="autoClimbStatus" id="acsAtt" type="radio" value="a">
+                    Attempted, Failed
+                </label>
+            </fieldset>
+            <label>
+                <input id="wonAuto" type="checkbox">
+                Won Auto?
+            </label>
+
+            <hr>
+            <h2>Teleoperated</h2>
+
+            <label>
+                <input id="passedNeutral" type="checkbox">
+                Passed from Neutral Zone?
+            </label>
+            <div></div>
+            <label>
+                <input id="passedOpps" type="checkbox">
+                Passed from the Opps' Zone?
+            </label>
+
+            <hr>
+            <h2>Endgame</h2>
+
+            <fieldset>
+                <legend>Climb Status</legend>
+                <label>
+        	    	<input name="climbStatus" id="csNA" type="radio" value="x" checked>
+                    Not Attempted
+                </label>
+                <div></div>
+                <label>
+        	    	<input name="climbStatus" id="cs1" type="radio" value="1">
+                    Level 1
+                </label>
+                <div></div>
+                <label>
+        	    	<input name="climbStatus" id="cs2" type="radio" value="2">
+                    Level 2
+                </label>
+                <div></div>
+                <label>
+        	    	<input name="climbStatus" id="cs3" type="radio" value="3">
+                    Level 3
+                </label>
+                <div></div>
+                <label>
+        	    	<input name="climbStatus" id="csAtt" type="radio" value="a">
+                    Attempted, Failed
+                </label>
+            </fieldset>
+
+            <hr>
+            <h2>Miscellaneous</h2>
+
+            <fieldset>
+                <legend>Citrus Ranking</legend>
+                <label>
+                    <input name="citrusRanking" id="cr1" type="radio" value="1">
+                    1 (best)
+                </label>
+                <div></div>
+                <label>
+                    <input name="citrusRanking" id="cr2" type="radio" value="2">
+                    2
+                </label>
+                <div></div>
+                <label>
+                    <input name="citrusRanking" id="cr3" type="radio" value="3" checked>
+                    3 (worst)
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Driver Skill</legend>
+                <label>
+                    <input name="driverSkill" id="dsNA" type="radio" value="x" checked>
+                    Not Observed
+                </label>
+                <div></div>
+                <label>
+                    <input name="driverSkill" id="dsPoor" type="radio" value="n">
+                    Poor
+                </label>
+                <div></div>
+                <label>
+                    <input name="driverSkill" id="dsAverage" type="radio" value="a">
+                    Average
+                </label>
+                <div></div>
+                <label>
+                    <input name="driverSkill" id="dsGreat" type="radio" value="v">
+                    Great
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Speed Rating</legend>
+                <label>
+                    <input name="speedRating" id="sr1" type="radio" value="1">
+                    1 (slow)
+                </label>
+                <div></div>
+                <label>
+                    <input name="speedRating" id="sr2" type="radio" value="2">
+                    2
+                </label>
+                <div></div>
+                <label>
+                    <input name="speedRating" id="sr3" type="radio" value="3" checked>
+                    3
+                </label>
+                <div></div>
+                <label>
+                    <input name="speedRating" id="sr4" type="radio" value="4">
+                    4
+                </label>
+                <div></div>
+                <label>
+                    <input name="speedRating" id="sr5" type="radio" value="5">
+                    5 (fast)
+                </label>
+            </fieldset>
+
+            <label>
+                <input id="crossedBump" type="checkbox">
+                Crossed Bump?
+            </label>
+            <div></div>
+            <label>
+                <input id="crossedTrench" type="checkbox">
+                Crossed Trench?
+            </label>
+            <div></div>
+            <label>
+                <input id="immobilized" type="checkbox">
+                Immobilized?
+            </label>
+            <div></div>
+            <label>
+                <input id="tippy" type="checkbox">
+                Tippy?
+            </label>
+            <div></div>
+            <label>
+                <input id="defended" type="checkbox">
+                Defended by another?
+            </label>
+            <div></div>
+            <label>
+                <input id="penalties" type="checkbox">
+                Excessive Penalties?
+            </label>
+
+            <div></div>
+
+            <label>
+                Percentage of total fuel scored for this alliance by this robot
+                <input id="scorePercentage" type="number" step="1">
+            </label>
+
+            <div></div>
+
+            <label>
+                <input id="reviewNeeded" type="checkbox">
+                Match Review Needed? Not locked in? Fell asleep?
+            </label>
+
+            <div></div>
+
+            <label>
+                Comments
+                <input id="comments" type="text">
+            </label>
+
+            <hr>
+            <h2>Data/QR Code</h2>
+
+            <button id="genqr">Generate QR Codes</button>
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+                <span>
+                    <div>Match Data</div>
+                    <span id="qrCode"></span>
+                </span>
+                <span>
+                    <div>Shot Data</div>
+                    <span id="qrCodeData"></span>
+                </span>
+            </div>
+            <button id="copyData">Copy Data</button>
+            <button id="copyShotData">Copy Shot Data</button>
+            <button id="resetEverything">Reset Everything</button>
+        </div>
+    </div>
+</body>
+</html>
